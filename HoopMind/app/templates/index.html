@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>HoopMind – NFHS Rule Interpreter</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <div class="page-wrapper">
+    <header class="brand-header">
+      <div class="brand-logo">🏀</div>
+      <h1 class="brand-title">HoopMind Rule Interpreter</h1>
+    </header>
+
+    <main class="main-content">
+      <section class="query-section">
+        <form method="get" action="/" class="query-form">
+          <input
+            type="text"
+            name="question"
+            placeholder="Can a player dunk during warmups?"
+            value="{{ question or '' }}"
+            class="query-input"
+          />
+          <button type="submit" class="ask-button">Ask</button>
+        </form>
+      </section>
+
+      {% if article %}
+      <section class="result-section">
+        <div class="result-card">
+          <h2 class="result-title">Rule Matched</h2>
+
+          <div class="rule-section-header">
+            {# RULE line #}
+            {% set rule_line = article.get("display_rule_line") or "" %}
+            {% if not rule_line %}
+              {% set rn = article.get("rule_number") or "" %}
+              {% set rt = article.get("rule_title") or "" %}
+              {% if rn and rt %}
+                {% set rule_line = (rn ~ " – " ~ rt)|upper %}
+              {% elif rt %}
+                {% set rule_line = rt|upper %}
+              {% elif rn %}
+                {% set rule_line = rn|upper %}
+              {% endif %}
+            {% endif %}
+
+            {% if rule_line %}
+            <div class="rule-line">{{ rule_line }}</div>
+            {% endif %}
+
+            {# SECTION line #}
+            {% set section_line = article.get("display_section_line") or "" %}
+            {% if not section_line %}
+              {% set sn = article.get("section_number") or "" %}
+              {% set st = article.get("section_title") or "" %}
+              {% if sn and st %}
+                {% set section_line = (sn ~ " – " ~ st)|upper %}
+              {% elif st %}
+                {% set section_line = st|upper %}
+              {% elif sn %}
+                {% set section_line = sn|upper %}
+              {% endif %}
+            {% endif %}
+
+            {% if section_line %}
+            <div class="section-line">{{ section_line }}</div>
+            {% endif %}
+
+            {# Rule / Section intros (optional) #}
+            {% if article.get("rule_intro") %}
+              <p class="preamble">{{ article.get("rule_intro") }}</p>
+            {% endif %}
+            {% if article.get("section_intro") %}
+              <p class="preamble">{{ article.get("section_intro") }}</p>
+            {% endif %}
+
+            <hr class="header-divider" />
+          </div>
+
+          <!-- Collapsible Rule Text (show ~10 lines by default) -->
+          <div class="article-body">
+            <input id="ruleTextToggle" class="article-text-toggle" type="checkbox" />
+
+            <div class="article-text-toolbar">
+              <div class="article-text-label">Rule Text</div>
+
+              <label for="ruleTextToggle" class="article-text-toggle-btn" aria-label="Toggle full rule text">
+                <span class="toggle-word toggle-more">Show</span>
+                <span class="toggle-word toggle-less">Hide</span>
+                <span class="chev" aria-hidden="true"></span>
+              </label>
+            </div>
+
+            <div class="article-text-collapsible">
+              <pre class="article-text">{{ article["article_text"] }}</pre>
+            </div>
+          </div>
+
+          <!-- Interpretation -->
+          <div class="interpretation-block">
+            {% if interpretation %}
+              <p><span class="label">Interpretation:</span></p>
+              <div class="interpretation-html">{{ interpretation | safe }}</div>
+            {% endif %}
+
+            {# Rule Snapshot #}
+            {% set rn = (article.get("rule_number") or "") | trim %}
+            {% set rt = (article.get("rule_title") or "") | trim %}
+            {% set sn = (article.get("section_number") or "") | trim %}
+            {% set st = (article.get("section_title") or "") | trim %}
+
+            {% if rn and rt %}
+              {% set snap_rule = (rn ~ " " ~ rt) | trim %}
+            {% elif rt %}
+              {% set snap_rule = rt %}
+            {% else %}
+              {% set snap_rule = rn %}
+            {% endif %}
+
+            {% set st_upper = st.upper() %}
+            {% set sn_upper = sn.upper() %}
+            {% if st and sn and st_upper.startswith(sn_upper) %}
+              {% set snap_section = st %}
+            {% elif sn and st %}
+              {% set snap_section = (sn ~ " " ~ st) | trim %}
+            {% elif st %}
+              {% set snap_section = st %}
+            {% else %}
+              {% set snap_section = sn %}
+            {% endif %}
+
+            {% if snap_rule or snap_section %}
+              <p>
+                <span class="label">Rule Snapshot:</span>
+                {{ snap_rule }}{% if snap_rule and snap_section %} | {% endif %}{{ snap_section }}
+              </p>
+            {% endif %}
+          </div>
+
+        </div>
+      </section>
+      {% endif %}
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>HoopMind - Basketball Rule Interpreter</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>🏀 HoopMind Rule Interpreter</h1>
+        <p>Ask your basketball rule question below:</p>
+
+        <form id="question-form">
+            <input type="text" id="question-input" placeholder="e.g., Can a player dunk during warmups?" required />
+            <button type="submit">Ask</button>
+        </form>
+
+        <div id="loading" style="display:none;">⏳ Processing...</div>
+
+        <div id="response-container">
+            <h2>🧠 Ruling:</h2>
+            <pre id="response-output">Awaiting your question...</pre>
+        </div>
+    </div>
+
+    <script src="/static/js/script.js"></script>
+</body>
+</html>
+<!-- Login Page -->
