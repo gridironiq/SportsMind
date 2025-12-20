@@ -1,31 +1,63 @@
 # SportsMind
 
-SportsMind is a collection of AI-powered tools for sports officials and trainers.
+SportsMind is a collection of AI-powered tools for sports officials, trainers, and assigners.
 
-## Current Apps
+Right now, the flagship app is **HoopMind** – an NFHS basketball rule assistant that helps referees quickly find the right rule, understand it in plain language, and apply it during games or film review.
 
-### HoopMind
+---
 
-**HoopMind** is an NFHS basketball rule assistant for referees. It uses:
+## Apps in This Repo
 
-- Pinecone vector search for semantic rule matching
-- MongoDB Atlas for structured NFHS rule storage
-- A Flask-based UI for asking live game questions
-- A regression test suite for rule matching
+### 🏀 HoopMind – NFHS Rule Assistant
 
-### Rule Matching Performance (Internal Tests)
+**HoopMind** is an AI rule interpreter for high school basketball.  
+It’s built to answer questions like:
 
-On our current internal NFHS test pack:
+> “Can a player dunk during warmups?”  
+> “What’s the rule on court markings and unobstructed space?”  
+> “Is this basket interference or legal?”
 
-- **Rule-level accuracy:** ~88.75%  
-- **Exact rule + section + article match:** ~51%
+#### Core Features
 
-These numbers are based on strict automated tests and will continue to improve as we refine embeddings and queries.
+- 🔍 **Semantic rule search**  
+  Uses embeddings + Pinecone to match natural-language questions to the best NFHS rule article.
 
-## Local Development
+- 📚 **Canonical rule text**  
+  Rule text is stored in MongoDB Atlas with full `rule → section → article` structure.
 
-1. Clone the repo:
+- 🧠 **Referee-style explanation**  
+  AI generates an interpretation that explains *how to rule on the play*, not just quote the rule.
 
-   ```bash
-   git clone https://github.com/gridironiq/SportsMind.git
-   cd SportsMind/HoopMind
+- 🖥️ **Web UI for live questions**  
+  Flask app with a simple interface: type a game situation, get the matched rule + interpretation.
+
+- ✅ **Regression test suite**  
+  Automated tests verify that the engine maps common questions to the correct rule IDs.
+
+#### Rule Matching Performance (Internal Tests)
+
+On the current NFHS basketball test pack (80 questions):
+
+- **Rule-level accuracy:** ~**88.75%**  
+  ✅ Correct `rule_id` (e.g., Rule 1 vs Rule 2), even if section/article is slightly off.
+
+- **Exact match (rule + section + article):** ~**51.25%**  
+  ✅ Strict match on `rule_id`, `section_id`, and `article_id`.
+
+These are strict automated metrics. For a working official, landing on the correct **Rule** (and often the correct **Section**) is already highly usable, since they can read the surrounding articles in context.
+
+---
+
+## Project Structure
+
+```text
+SportsMind/
+├─ HoopMind/              # Main HoopMind app
+│  ├─ app/                # Flask app / services / templates / static assets
+│  ├─ tools/              # Regression + utility scripts
+│  ├─ tests/              # Test packs and results
+│  ├─ requirements.txt    # Python dependencies
+│  ├─ run.py              # Flask entry point
+│  └─ .env                # (LOCAL ONLY – NOT COMMITTED) API keys & config
+├─ .gitignore
+└─ README.md
